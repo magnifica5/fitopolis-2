@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://bbppshn764tpm"]
+[gd_scene load_steps=23 format=3 uid="uid://bbppshn764tpm"]
 
 [ext_resource type="Script" uid="uid://chu801wossmlq" path="res://memory_game.gd" id="1_kfi1n"]
 [ext_resource type="Texture2D" uid="uid://cuw5v5tqvhv25" path="res://memory_cards_game/background.png" id="2_mr8fx"]
@@ -10,6 +10,18 @@
 [ext_resource type="Texture2D" uid="uid://cqxrnjrip1pnk" path="res://memory_cards_game/greseli.png" id="6_i6wfu"]
 [ext_resource type="Texture2D" uid="uid://bxq3m0ihho26y" path="res://memory_cards_game/iesire.png" id="8_i6wfu"]
 [ext_resource type="Texture2D" uid="uid://bpmpxc01lctun" path="res://memory_cards_game/pauza.png" id="8_t11gb"]
+[ext_resource type="AudioStream" uid="uid://dcgn5bp3hxuvm" path="res://memory_cards_game/audio/background_sound.mp3" id="11_6txsu"]
+[ext_resource type="AudioStream" uid="uid://ceahyobkiik67" path="res://memory_cards_game/audio/flip_card.mp3" id="12_6txsu"]
+[ext_resource type="AudioStream" uid="uid://djbd14qmo1ylh" path="res://memory_cards_game/audio/match.ogg" id="13_5ndhd"]
+[ext_resource type="AudioStream" uid="uid://bgijesr0loj4e" path="res://memory_cards_game/audio/mistake.ogg" id="14_dy45i"]
+[ext_resource type="AudioStream" uid="uid://dktwkkgu3mh6d" path="res://memory_cards_game/audio/click_sound.ogg" id="15_miyit"]
+[ext_resource type="AudioStream" uid="uid://dk8u44tvdea1w" path="res://memory_cards_game/audio/win_game.ogg" id="16_euio5"]
+[ext_resource type="AudioStream" uid="uid://be3k3g6tjfbvu" path="res://memory_cards_game/audio/lost_game.ogg" id="17_gs2x5"]
+[ext_resource type="Texture2D" uid="uid://m2jb6cspt5ui" path="res://assets/buton_simplu.png" id="18_euio5"]
+[ext_resource type="Script" uid="uid://tqhx8ig88y7m" path="res://butonsonor2.gd" id="19_gs2x5"]
+[ext_resource type="Texture2D" uid="uid://dcweiycnpfna5" path="res://assets/images-removebg-preview (3).png" id="20_irabj"]
+[ext_resource type="Texture2D" uid="uid://cbnjdq8xtv12b" path="res://assets/1000_F_262551537_Rk34ewPEqNd257BAfimSPaSLzAwYfPsx-removebg-preview.png" id="21_xfk8s"]
+[ext_resource type="Texture2D" uid="uid://bcekdlppvjn0j" path="res://addons/supabase/Storage/images-removebg-preview (2).png" id="22_cvo75"]
 
 [node name="MemoryGame" type="Control"]
 layout_mode = 3
@@ -241,3 +253,59 @@ layout_mode = 1
 [node name="Timer" type="Timer" parent="."]
 
 [node name="GameTimer" type="Timer" parent="."]
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_6txsu")
+volume_db = -20.0
+parameters/looping = true
+
+[node name="CardFlipSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_6txsu")
+volume_db = 7.0
+
+[node name="CorrectMatchSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13_5ndhd")
+volume_db = 7.0
+
+[node name="WrongMatchSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("14_dy45i")
+volume_db = 7.0
+
+[node name="ButtonClickSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("15_miyit")
+volume_db = 7.0
+
+[node name="LevelWinSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("16_euio5")
+volume_db = 3.0
+
+[node name="LevelLoseSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("17_gs2x5")
+volume_db = 3.0
+
+[node name="TextureButton" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 1754.0001
+offset_top = 7.0000057
+offset_right = 1853.2472
+offset_bottom = 105.580635
+scale = Vector2(1.55, 1.55)
+toggle_mode = true
+texture_normal = ExtResource("18_euio5")
+script = ExtResource("19_gs2x5")
+
+[node name="SpriteOn" type="Sprite2D" parent="TextureButton"]
+position = Vector2(64, 43)
+scale = Vector2(0.22694147, 0.23555075)
+texture = ExtResource("20_irabj")
+
+[node name="SpriteOff" type="Sprite2D" parent="TextureButton"]
+visible = false
+position = Vector2(64.032104, 44.66147)
+scale = Vector2(0.17548633, 0.23375332)
+texture = ExtResource("21_xfk8s")
+
+[node name="ImageRemovebgPreview(63)" type="Sprite2D" parent="TextureButton"]
+position = Vector2(34, 44)
+scale = Vector2(0.26388273, 0.20689014)
+texture = ExtResource("22_cvo75")

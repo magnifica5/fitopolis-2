@@ -30,7 +30,7 @@ var card_textures: Array[Texture2D] = []
 # 3 perechi = 6 cartonașe.
 
 # Nivelul la care se află copilul.
-var current_level: int = 102
+var current_level: int = 1
 
 # Numărul maxim de niveluri disponibile.
 const MAX_LEVEL: int = 300
@@ -46,6 +46,8 @@ var time_limit: int = 75
 # mistakes, declarată deja în script, numără greșelile efectuate.
 var max_mistakes: int = 3
 
+var animation_phase: String = ""
+
 # Fiecare dicționar descrie un interval de niveluri:
 # first / last = primul și ultimul nivel, inclusiv;
 # pairs = numărul de perechi;
@@ -59,10 +61,18 @@ const LEVEL_RULES: Array[Dictionary] = [
 	{"first": 101, "last": 150, "pairs": 7, "mistakes": 10, "time_start": 150, "time_end": 110},
 	{"first": 151, "last": 200, "pairs": 8, "mistakes": 5, "time_start": 170, "time_end": 125},
 	{"first": 201, "last": 250, "pairs": 9, "mistakes": 6, "time_start": 190, "time_end": 140},
-	{"first": 251, "last": 300, "pairs": 10, "mistakes": 6, "time_start": 210, "time_end": 155}
+	{"first": 251, "last": 300, "pairs": 10, "mistakes": 20, "time_start": 210, "time_end": 155}
 ]
 
+# Cel mai mare nivel câștigat.
+# 0 înseamnă că încă nu a fost câștigat niciun nivel.
+var highest_completed_level: int = 0
 
+# Profilul pentru care am încărcat progresul.
+var _progress_profile: String = ""
+
+# Calea fișierului de salvare al acestui profil.
+var _progress_path: String = ""
 # Referințe către nodurile scenei.
 @onready var grid: GridContainer = $HBoxContainer/GameArea/CenterContainer/Board/GridContainer
 @onready var game_area: Control = $HBoxContainer/GameArea
@@ -77,7 +87,13 @@ const LEVEL_RULES: Array[Dictionary] = [
 @onready var mode_value: Label = $HBoxContainer/LeftPannel/VBoxContainer/ModeBar/TextureRect/ModeValue
 @onready var time_value: Label = $HBoxContainer/LeftPannel/VBoxContainer/TimeBar/TextureRect/TimeValue
 @onready var mistake_value: Label = $HBoxContainer/LeftPannel/VBoxContainer/MistakeBar/TextureRect/MistakeValue
-
+@onready var background_music = $BackgroundMusic
+@onready var card_flip_sound = $CardFlipSound
+@onready var correct_match_sound = $CorrectMatchSound
+@onready var wrong_match_sound = $WrongMatchSound
+@onready var button_click_sound = $ButtonClickSound
+@onready var level_win_sound = $LevelWinSound
+@onready var level_lose_sound = $LevelLoseSound
 # Referințe către elementele panoului de rezultat.
 # Le vom crea o singură dată, în _ready().
 var result_overlay: ColorRect
@@ -111,6 +127,29 @@ var is_checking: bool = false
 # Devine true atunci când nivelul este terminat.
 var game_finished: bool = false
 # Stabilește numărul de perechi în funcție de nivel.
+
+# Meniul existent în proiect, către care duce butonul Ieșire.
+@export_file("*.tscn") var menu_scene_path: String = "res://fit'ogames.tscn"
+
+# Folosim imaginea Start pentru butonul Continuă.
+const CONTINUE_TEXTURE: Texture2D = preload(
+	"res://memory_cards_game/start.png"
+)
+
+@onready var pause_button: TextureButton = $HBoxContainer/LeftPannel/VBoxContainer/Buttons/PauseButton
+@onready var resume_button: TextureButton = $HBoxContainer/LeftPannel/VBoxContainer/Buttons/StartButton
+@onready var exit_button: TextureButton = $HBoxContainer/LeftPannel/VBoxContainer/Buttons/ExitButton
+
+# Pauza este diferită de terminarea nivelului.
+var is_paused: bool = false
+
+# Previne declanșarea repetată a ieșirii.
+var _is_exiting: bool = false
+
+# Aceste două elemente sunt create din cod.
+var pause_text: Label
+var result_exit_button: Button
+
 func configure_level() -> void:
 	# Încadrăm nivelul în limitele jocului: 1–300.
 	current_level = clampi(current_level, 1, MAX_LEVEL)
@@ -162,7 +201,9 @@ func configure_level() -> void:
 	push_error("Lipsește configurația pentru nivelul %d." % current_level)
 
 func _ready() -> void:
+	background_music.play()
 	create_result_panel()
+	setup_play_buttons()
 	game_area.resized.connect(_queue_board_resize)
 
 	# Oprim eventualele porniri automate din Inspector.
@@ -180,11 +221,14 @@ func _ready() -> void:
 	if not game_timer.timeout.is_connected(_on_game_timer_timeout):
 		game_timer.timeout.connect(_on_game_timer_timeout)
 
-	# Imaginile se încarcă o singură dată, la deschiderea scenei.
 	load_card_textures()
 
-	# Configurăm și pornim nivelul.
-	start_level(current_level)
+	# Încărcăm progresul copilului înainte să alegem nivelul.
+	load_memory_progress()
+
+	# Pornim primul nivel care urmează după cel mai mare nivel câștigat.
+	# Dacă a fost câștigat nivelul 300, rămânem la 300 pentru rejucare.
+	start_level(mini(highest_completed_level + 1, MAX_LEVEL))
 
 
 # Încarcă automat imaginile, inclusiv pe Android.
@@ -282,78 +326,106 @@ func create_cards() -> void:
 
 
 func _on_card_flipped(card: Control) -> void:
-	# Ignorăm selecțiile după final sau în timpul verificării.
-	if game_finished or is_checking or card.is_matched:
+
+	if game_finished or is_checking or is_paused or card.is_matched:
 		return
 
-	# O apăsare chiar la expirarea timpului
-	# nu trebuie să poată aduce victoria.
 	if game_timer.time_left <= 0.0:
-		card.show_back()
+		card.show_back(false)
 		_on_game_timer_timeout()
 		return
 
-	# Un cartonaș nu poate forma o pereche cu el însuși.
 	if card == first_card:
 		return
 
-	# Prima selecție: memorăm cartonașul și așteptăm al doilea.
+	card_flip_sound.play()
+
 	if first_card == null:
 		first_card = card
 		return
 
-	# A doua selecție: verificăm perechea.
 	second_card = card
+
 	is_checking = true
 	lock_all_cards(true)
 
-	if first_card.card_id == second_card.card_id:
-		# Pereche corectă.
-		first_card.mark_matched()
-		second_card.mark_matched()
+	animation_phase = "check_pair"
 
-		matched_pairs += 1
-		reset_selection()
-
-		if matched_pairs == pairs_count:
-			level_completed()
-		else:
-			lock_all_cards(false)
-
-	else:
-		# Două imagini diferite înseamnă o singură greșeală.
-		mistakes += 1
-		update_mistakes_label()
-
-		# La zero greșeli rămase, runda se încheie.
-		if mistakes >= max_mistakes:
-			finish_level(false, "Ai ajuns la limita de greșeli.")
-			return
-
-		# Lăsăm imaginile vizibile o secundă.
-		# Cronometrul nivelului continuă în acest timp.
-		timer.start(1.0)
+	timer.start(0.3)
 
 func _on_timer_timeout() -> void:
-	# Un semnal întârziat nu trebuie să deblocheze
-	# cartonașele după terminarea rundei.
-	if game_finished or not is_checking:
+
+	if game_finished or not is_checking or is_paused:
 		return
 
-	# Verificăm și timpul nivelului înainte de deblocare.
 	if game_timer.time_left <= 0.0:
 		_on_game_timer_timeout()
 		return
 
-	# Întoarcem perechea greșită cu spatele.
-	if is_instance_valid(first_card):
-		first_card.show_back()
+	match animation_phase:
 
-	if is_instance_valid(second_card):
-		second_card.show_back()
+		"check_pair":
 
-	reset_selection()
-	lock_all_cards(false)
+			if first_card.card_id == second_card.card_id:
+
+				correct_match_sound.play()
+
+				# Aceste funcții pornesc și animațiile.
+				first_card.mark_matched()
+				second_card.mark_matched()
+
+				matched_pairs += 1
+
+				reset_selection()
+				animation_phase = ""
+
+				if matched_pairs == pairs_count:
+					level_completed()
+				else:
+					lock_all_cards(false)
+
+			else:
+
+				wrong_match_sound.play()
+
+				# Pornim animația shake.
+				first_card.animate_wrong_match()
+				second_card.animate_wrong_match()
+
+				mistakes += 1
+
+				update_mistakes_label()
+
+				if mistakes >= max_mistakes:
+
+					finish_level(
+						false,
+						"Ai ajuns la limita de greșeli."
+					)
+
+					return
+
+				animation_phase = "hide_cards"
+
+				timer.start(1.0)
+
+		"hide_cards":
+
+			# Întoarcerea include automat animația.
+			first_card.show_back()
+			second_card.show_back()
+
+			animation_phase = "unlock_cards"
+
+			timer.start(0.2)
+
+		"unlock_cards":
+
+			reset_selection()
+
+			animation_phase = ""
+
+			lock_all_cards(false)
 
 
 # Resetează cartonașele selectate.
@@ -597,10 +669,13 @@ func resize_board() -> void:
 
 func start_level(level: int) -> void:
 	result_overlay.hide()
+	# Fiecare rundă nouă începe activă.
+	is_paused = false
+	_is_exiting = false
 	# Anulăm temporizările rundei anterioare.
 	timer.stop()
 	game_timer.stop()
-
+	animation_phase = ""
 	timer.paused = false
 	game_timer.paused = false
 
@@ -637,6 +712,7 @@ func start_level(level: int) -> void:
 	_last_displayed_second = -1
 	game_timer.start(float(time_limit))
 	update_time_label()
+	update_pause_controls()
 
 
 func _process(_delta: float) -> void:
@@ -676,33 +752,62 @@ func update_mistakes_label() -> void:
 
 
 func _on_game_timer_timeout() -> void:
-	# Se execută când timpul nivelului ajunge la zero.
+	# Ignorăm un eventual callback venit în timpul pauzei
+	# sau în timpul ieșirii din scenă.
+	if is_paused or _is_exiting:
+		return
+
 	finish_level(false, "Timpul s-a terminat.")
 
 
 func finish_level(won: bool, message: String) -> void:
-	# Prevenim finalizarea repetată a aceleiași runde.
+	# Finalizăm runda o singură dată.
 	if game_finished:
 		return
 
-	# Actualizăm afișajul ÎNAINTE să oprim timerul.
-	# După stop(), time_left devine zero.
-	# La victorie vrem să păstrăm afișat timpul rămas.
+	# Păstrăm timpul rămas înainte de oprirea timerului.
 	update_time_label()
 
 	game_finished = true
 	level_won = won
 
-	# Oprim atât cronometrul, cât și întoarcerea perechii greșite.
 	timer.stop()
 	game_timer.stop()
-
+	animation_phase = ""
 	reset_selection()
 	lock_all_cards(true)
 
-	# În etapa următoare vom afișa panoul de rezultat aici.
+	if won:
+		await get_tree().create_timer(0.3).timeout
+		background_music.stop()
+		level_win_sound.play()
+		# Păstrăm cel mai mare nivel câștigat.
+		#
+		# Exemplu:
+		# Dacă ai terminat deja nivelul 20 și rejoci nivelul 5,
+		# progresul salvat rămâne 20.
+		highest_completed_level = maxi(
+			highest_completed_level,
+			current_level
+		)
+
+		# Salvăm imediat după victorie,
+		# înainte să apară panoul cu „Nivelul următor”.
+		if not save_memory_progress():
+			message += "\nProgresul nu a putut fi salvat."
+	else:
+		await get_tree().create_timer(0.1).timeout
+		background_music.stop()
+		level_lose_sound.play()
+
 	print(message)
 	show_result_panel(won, message)
+		# Timerele au fost deja oprite mai sus.
+	# Curățăm pauza și afișăm din nou tabla sub panoul de rezultat.
+	is_paused = false
+	timer.paused = false
+	game_timer.paused = false
+	update_pause_controls()
 
 func create_result_panel() -> void:
 	# Stratul 10 afișează panoul deasupra jocului.
@@ -865,33 +970,26 @@ func show_result_panel(won: bool, message: String) -> void:
 		"Joacă din nou" if won else "Reîncearcă"
 	)
 
+	result_overlay.modulate.a = 0.0
 	result_overlay.show()
 
-	# Alegem butonul selectat pentru utilizarea cu tastatura.
-	var first_button: Button = result_retry_button
+	var tween = create_tween()
 
-	if result_next_button.visible:
-		first_button = result_next_button
-
-	# Cu Tab, selecția rămâne pe butoanele panoului.
-	result_retry_button.focus_next = (
-		result_retry_button.get_path_to(first_button)
-	)
-	result_retry_button.focus_previous = (
-		result_retry_button.focus_next
+	tween.tween_property(
+		result_overlay,
+		"modulate:a",
+		1.0,
+		0.3
 	)
 
-	result_next_button.focus_next = (
-		result_next_button.get_path_to(result_retry_button)
-	)
-	result_next_button.focus_previous = (
-		result_next_button.focus_next
-	)
-
-	first_button.grab_focus()
+	update_result_focus()
+	
 
 
 func _on_result_retry_pressed() -> void:
+	button_click_sound.play()
+	await get_tree().create_timer(0.3).timeout
+	background_music.play()
 	# Acceptăm acțiunea numai după terminarea rundei.
 	if not game_finished:
 		return
@@ -903,6 +1001,9 @@ func _on_result_retry_pressed() -> void:
 
 
 func _on_result_next_pressed() -> void:
+	button_click_sound.play()
+	await get_tree().create_timer(0.3).timeout
+	background_music.play()
 	# Putem avansa numai după o victorie.
 	# Verificarea împiedică și avansarea repetată
 	# dacă butonul este apăsat foarte rapid.
@@ -914,3 +1015,317 @@ func _on_result_next_pressed() -> void:
 		return
 
 	start_level(current_level + 1)
+
+func get_progress_profile() -> String:
+	# Căutăm nodul global folosit deja de Fitopolis.
+	var globals: Node = get_node_or_null("/root/Globals")
+
+	if globals != null:
+		var raw_code: Variant = globals.get("connection_coded")
+
+		# Verificăm separat null, înainte să transformăm în text.
+		if raw_code != null:
+			var code: String = str(raw_code).strip_edges()
+
+			if not code.is_empty():
+				return "child_" + code
+
+	# Dacă rulezi scena direct din editor, fără un copil conectat,
+	# folosim un profil separat pentru testare.
+	if OS.has_feature("editor"):
+		return "editor_test"
+
+	# În aplicația exportată este necesar profilul copilului
+	# pentru a-i putea atribui salvarea.
+	return ""
+
+
+func load_memory_progress() -> void:
+	# Valorile de început, folosite dacă nu există o salvare.
+	highest_completed_level = 0
+	_progress_profile = get_progress_profile()
+	_progress_path = ""
+
+	if _progress_profile.is_empty():
+		push_warning("Nu există un profil pentru salvarea progresului.")
+		return
+
+	# Din cheia profilului obținem un nume de fișier valid și stabil.
+	# Același copil va folosi același fișier pe acest dispozitiv.
+	_progress_path = (
+		"user://memory_cards_%s.cfg"
+		% _progress_profile.sha256_text()
+	)
+
+	var data := ConfigFile.new()
+	var error: Error = data.load(_progress_path)
+
+	# La prima rulare, fișierul încă nu există.
+	# Păstrăm highest_completed_level = 0.
+	if error == ERR_FILE_NOT_FOUND:
+		return
+
+	if error != OK:
+		push_warning(
+			"Progresul nu a putut fi citit: " + error_string(error)
+		)
+		return
+
+	# Citim nivelul salvat.
+	# Dacă această valoare lipsește, folosim 0.
+	var saved_level: Variant = data.get_value(
+		"memory",
+		"highest_completed_level",
+		0
+	)
+
+	# Verificăm tipul înainte să folosim valoarea.
+	if typeof(saved_level) != TYPE_INT:
+		push_warning("Nivelul salvat nu este un număr întreg.")
+		return
+
+	# Progresul trebuie să fie între 0 și 300.
+	highest_completed_level = clampi(
+		int(saved_level),
+		0,
+		MAX_LEVEL
+	)
+
+
+func save_memory_progress() -> bool:
+	# Nu putem salva fără o cale asociată profilului.
+	if _progress_path.is_empty():
+		return false
+
+	# O rundă începută pe un profil nu trebuie salvată
+	# dacă între timp s-a schimbat copilul conectat.
+	if get_progress_profile() != _progress_profile:
+		push_warning(
+			"Profilul s-a schimbat. Progresul nu a fost salvat."
+		)
+		return false
+
+	var data := ConfigFile.new()
+
+	data.set_value(
+		"memory",
+		"highest_completed_level",
+		highest_completed_level
+	)
+
+	# Scriem întâi într-un fișier temporar.
+	# Înlocuim salvarea anterioară după ce scrierea reușește.
+	var temporary_path: String = _progress_path + ".tmp"
+	var error: Error = data.save(temporary_path)
+
+	if error != OK:
+		push_warning(
+			"Progresul nu a putut fi scris: " + error_string(error)
+		)
+		return false
+
+	error = DirAccess.rename_absolute(
+		temporary_path,
+		_progress_path
+	)
+
+	if error != OK:
+		push_warning(
+			"Salvarea nu a putut fi înlocuită: " + error_string(error)
+		)
+		return false
+
+	return true
+
+
+func setup_play_buttons() -> void:
+	# Completăm textura dacă StartButton nu are deja una.
+	if resume_button.texture_normal == null:
+		resume_button.texture_normal = CONTINUE_TEXTURE
+
+	# Continuă ocupă același spațiu ca Pauză.
+	resume_button.ignore_texture_size = true
+	resume_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	resume_button.custom_minimum_size = pause_button.get_combined_minimum_size()
+
+	pause_button.tooltip_text = "Pauză"
+	resume_button.tooltip_text = "Continuă"
+	exit_button.tooltip_text = "Ieșire"
+
+	# Conectăm butoanele la acțiunile lor.
+	pause_button.pressed.connect(_on_pause_pressed)
+	resume_button.pressed.connect(_on_resume_pressed)
+	exit_button.pressed.connect(_on_exit_pressed)
+
+	# Textul apare în centrul tablei în timpul pauzei.
+	pause_text = Label.new()
+	pause_text.text = "Pauză"
+	pause_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pause_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	pause_text.add_theme_font_override(
+		"font", level_value.get_theme_font("font")
+	)
+	pause_text.add_theme_font_size_override("font_size", 52)
+	pause_text.add_theme_color_override(
+		"font_color", Color("#214b25")
+	)
+
+	board.add_child(pause_text)
+	pause_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	# Adăugăm Ieșire și în panoul de rezultat.
+	# Rejucarea și ieșirea ocupă același rând,
+	# pentru a păstra panoul suficient de scund.
+	var actions_row := HBoxContainer.new()
+	actions_row.add_theme_constant_override("separation", 16)
+
+	result_retry_button.get_parent().add_child(actions_row)
+	result_retry_button.reparent(actions_row)
+	result_retry_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	result_exit_button = Button.new()
+	result_exit_button.text = "Ieșire"
+	result_exit_button.custom_minimum_size = Vector2(0, 72)
+	result_exit_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions_row.add_child(result_exit_button)
+
+	result_exit_button.pressed.connect(_on_exit_pressed)
+
+	update_pause_controls()
+
+
+func update_pause_controls() -> void:
+	# În același loc apare fie Pauză, fie Continuă.
+	pause_button.visible = not is_paused
+	resume_button.visible = is_paused
+
+	# O rundă terminată nu mai poate fi pusă în pauză.
+	pause_button.disabled = game_finished or _is_exiting
+	resume_button.disabled = game_finished or _is_exiting
+
+	exit_button.disabled = _is_exiting
+	result_exit_button.disabled = _is_exiting
+
+	# Ascundem grila fără să modificăm starea cartonașelor.
+	# Astfel, imaginile întoarse nu pot fi studiate cu timpul oprit.
+	grid.visible = not is_paused or game_finished
+	pause_text.visible = is_paused and not game_finished
+
+
+func _on_pause_pressed() -> void:
+	button_click_sound.play()
+	await get_tree().create_timer(0.3).timeout
+	background_music.stop()
+	if game_finished or is_paused or _is_exiting:
+		return
+
+	# Pauza nu poate salva o rundă al cărei timp a expirat.
+	if game_timer.time_left <= 0.0:
+		_on_game_timer_timeout()
+		return
+
+	is_paused = true
+
+	# Înghețăm timpul nivelului și întârzierea perechii greșite.
+	game_timer.paused = true
+	timer.paused = true
+
+	lock_all_cards(true)
+	update_pause_controls()
+	resume_button.grab_focus()
+
+
+func _on_resume_pressed() -> void:
+	button_click_sound.play()
+	await get_tree().create_timer(0.3).timeout
+	background_music.play()
+	if game_finished or not is_paused or _is_exiting:
+		return
+
+	is_paused = false
+
+	# Ambele timere continuă de unde au rămas.
+	game_timer.paused = false
+	timer.paused = false
+
+	if game_timer.time_left <= 0.0:
+		_on_game_timer_timeout()
+		return
+
+	# Dacă încă afișăm o pereche greșită, păstrăm cartonașele
+	# blocate până când întârzierea rămasă se termină.
+	lock_all_cards(is_checking)
+
+	update_pause_controls()
+	pause_button.grab_focus()
+
+
+func _on_exit_pressed() -> void:
+	button_click_sound.play()
+	await get_tree().create_timer(0.3).timeout
+	background_music.stop()
+	if _is_exiting:
+		return
+
+	_is_exiting = true
+
+	# Blocăm runda pe durata schimbării scenei.
+	game_timer.paused = true
+	timer.paused = true
+	lock_all_cards(true)
+	update_pause_controls()
+
+	# Victoriile sunt deja salvate de codul etapei anterioare.
+	# Starea unei runde neterminate nu este salvată.
+	var error: Error = get_tree().change_scene_to_file(menu_scene_path)
+
+	if error != OK:
+		# Dacă meniul nu se deschide, revenim la starea anterioară:
+		# rundă activă sau rundă în pauză.
+		_is_exiting = false
+		game_timer.paused = is_paused
+		timer.paused = is_paused
+
+		lock_all_cards(game_finished or is_paused or is_checking)
+		update_pause_controls()
+
+		push_error(
+			"Meniul nu a putut fi deschis: " + error_string(error)
+		)
+
+
+func _notification(what: int) -> void:
+	# Pauză automată când aplicația pierde focalizarea
+	# sau este trimisă în fundal pe telefon.
+	if (
+		what == MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT
+		or what == MainLoop.NOTIFICATION_APPLICATION_PAUSED
+	):
+		# Notificările pot veni și înainte de inițializarea scenei.
+		if is_node_ready():
+			_on_pause_pressed()
+
+	# La revenirea în aplicație așteptăm apăsarea pe Continuă.
+
+
+func update_result_focus() -> void:
+	# Navigarea cu Tab include și noul buton Ieșire.
+	var buttons: Array[Button] = [
+		result_retry_button,
+		result_exit_button
+	]
+
+	if result_next_button.visible:
+		buttons.push_front(result_next_button)
+
+	for i in range(buttons.size()):
+		buttons[i].focus_next = buttons[i].get_path_to(
+			buttons[(i + 1) % buttons.size()]
+		)
+		buttons[i].focus_previous = buttons[i].get_path_to(
+			buttons[(i + buttons.size() - 1) % buttons.size()]
+		)
+
+	buttons[0].grab_focus()

@@ -1,14 +1,21 @@
-[gd_scene load_steps=8 format=3 uid="uid://c55fb1jxn3qar"]
+[gd_scene load_steps=11 format=3 uid="uid://c55fb1jxn3qar"]
 
+[ext_resource type="Script" uid="uid://ds4q2bnyyi3b" path="res://fit'ogames.gd" id="1_fflql"]
 [ext_resource type="Texture2D" uid="uid://bx4dgeewi1s58" path="res://assets/level_bg.png" id="1_p4ymr"]
 [ext_resource type="FontFile" uid="uid://btq1101rngqg8" path="res://assets/font/Signika-Bold.ttf" id="2_fflql"]
-[ext_resource type="Texture2D" uid="uid://2c1a07mtlyb2" path="res://assets/clover.png" id="2_plkwp"]
 [ext_resource type="Texture2D" uid="uid://dqju5q6qwh7ad" path="res://assets/cuv_nor.png" id="3_fflql"]
+[ext_resource type="Shader" uid="uid://dwnc5s4teihk1" path="res://memory_game_icon.gdshader" id="4_cu5dg"]
 [ext_resource type="Texture2D" uid="uid://cyypbdagb3ltp" path="res://assets/heart.png" id="4_w0fny"]
+[ext_resource type="Texture2D" uid="uid://dh1gmnxtm8v5y" path="res://memory_cards_game/game_icon.png" id="5_agww1"]
 [ext_resource type="Texture2D" uid="uid://b1iargpibgw8v" path="res://assets/image.png" id="5_cu5dg"]
 [ext_resource type="Texture2D" uid="uid://djhh2gwfem6ft" path="res://assets/level_shield.png" id="6_agww1"]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7hjao"]
+shader = ExtResource("4_cu5dg")
+shader_parameter/corner_radius = 0.050000002375
+
 [node name="Node2D" type="Node2D"]
+script = ExtResource("1_fflql")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 anchor_mode = 0
@@ -41,11 +48,17 @@ text = "[rainbow]FIT'O GAMES"
 
 [node name="Memorie" type="TextureButton" parent="CanvasLayer"]
 visible = false
-offset_left = -31.0
-offset_top = 81.0
-offset_right = 225.0
-offset_bottom = 338.0
-texture_normal = ExtResource("2_plkwp")
+material = SubResource("ShaderMaterial_7hjao")
+offset_left = 55.0
+offset_top = 201.0
+offset_right = 862.0
+offset_bottom = 776.0
+scale = Vector2(0.6, 0.6)
+texture_normal = ExtResource("5_agww1")
+texture_pressed = ExtResource("5_agww1")
+texture_hover = ExtResource("5_agww1")
+texture_disabled = ExtResource("5_agww1")
+texture_focused = ExtResource("5_agww1")
 
 [node name="TextureButton2" type="TextureButton" parent="CanvasLayer"]
 visible = false
