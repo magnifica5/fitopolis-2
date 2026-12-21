@@ -1,6 +1,9 @@
-res://memory_game.tscn
-res://fit'ogames.tscn
 res://memory_game_icon.gdshader
-res://memory_game.gd
-res://memory_card.tscn
-res://memory_card.gd
+res://picture.tscn
+res://picture.gd
+res://difference_game.tscn
+res://difference_game.gd
+res://level_generator.gd
+res://markers.gd
+res://login.tscn
+res://login.gd

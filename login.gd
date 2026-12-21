@@ -129,10 +129,11 @@ func _on_level_1() -> void:
 	HourActivity._on_choose_activity()
 
 func _catre_stikere() -> void:
-	var ready = get_scene(stickere)
-	if ready:
-		#$AudioStreamPlayer.play()
-		get_tree().change_scene_to_packed(ready)
+	#var ready = get_scene(stickere)
+	#if ready:
+		##$AudioStreamPlayer.play()
+		#get_tree().change_scene_to_packed(ready)
+	get_tree().change_scene_to_file("res://difference_game.tscn")
 
 func _on_level_up(new_level: int):
 	get_tree().change_scene_to_file("res://upgrade_level.tscn")
