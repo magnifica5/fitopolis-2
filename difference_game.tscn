@@ -23,6 +23,12 @@ grow_vertical = 2
 [node name="TopBar" type="HBoxContainer" parent="MainLayout"]
 layout_mode = 2
 
+[node name="LevelLabel" type="Label" parent="MainLayout/TopBar"]
+layout_mode = 2
+
+[node name="DifferencesLabel" type="Label" parent="MainLayout/TopBar"]
+layout_mode = 2
+
 [node name="Images" type="HBoxContainer" parent="MainLayout"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -46,3 +52,7 @@ layout_mode = 2
 
 [node name="BottomBar" type="HBoxContainer" parent="MainLayout"]
 layout_mode = 2
+
+[node name="NextLevelButton" type="Button" parent="MainLayout/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 0

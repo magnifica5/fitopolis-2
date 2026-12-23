@@ -1,9 +1,1 @@
 res://memory_game_icon.gdshader
-res://picture.tscn
-res://picture.gd
-res://difference_game.tscn
-res://difference_game.gd
-res://level_generator.gd
-res://markers.gd
-res://login.tscn
-res://login.gd

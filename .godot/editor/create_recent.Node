@@ -1,3 +1,5 @@
+Button
+Label
 AspectRatioContainer
 HBoxContainer
 VBoxContainer
@@ -7,9 +9,6 @@ AudioStreamPlayer
 TextureButton
 CenterContainer
 Timer
-Label
 GridContainer
-Button
 ColorRect
 AnimatedSprite2D
-Sprite2D
