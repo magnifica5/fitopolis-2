@@ -29,6 +29,12 @@ layout_mode = 2
 [node name="DifferencesLabel" type="Label" parent="MainLayout/TopBar"]
 layout_mode = 2
 
+[node name="TimeLabel" type="Label" parent="MainLayout/TopBar"]
+layout_mode = 2
+
+[node name="MistakesLabel" type="Label" parent="MainLayout/TopBar"]
+layout_mode = 2
+
 [node name="Images" type="HBoxContainer" parent="MainLayout"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -56,3 +62,8 @@ layout_mode = 2
 [node name="NextLevelButton" type="Button" parent="MainLayout/BottomBar"]
 layout_mode = 2
 size_flags_horizontal = 0
+
+[node name="StatusLabel" type="Label" parent="MainLayout/BottomBar"]
+layout_mode = 2
+
+[node name="LevelTimer" type="Timer" parent="."]

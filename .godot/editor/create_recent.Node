@@ -1,3 +1,4 @@
+Timer
 Sprite2D
 AnimatedSprite2D
 AudioStreamPlayer
@@ -7,7 +8,6 @@ HBoxContainer
 Control
 VBoxContainer
 CenterContainer
-Timer
 Label
 GridContainer
 Button
