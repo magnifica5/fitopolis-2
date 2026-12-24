@@ -1,8 +1,14 @@
-[gd_scene load_steps=4 format=3 uid="uid://skng0riulnp4"]
+[gd_scene load_steps=7 format=3 uid="uid://skng0riulnp4"]
 
 [ext_resource type="Script" uid="uid://bn7se10g21mqm" path="res://picture.gd" id="1_l6pn7"]
 [ext_resource type="Texture2D" path="res://Fitopolis_assets/backgrounds/regions/kitchen.tres" id="1_vnudc"]
+[ext_resource type="Shader" uid="uid://cyuun7hy7brcs" path="res://picture.gdshader" id="3_blmgg"]
 [ext_resource type="Script" uid="uid://duavitlv4krua" path="res://markers.gd" id="3_xtl2j"]
+[ext_resource type="Texture2D" uid="uid://cdfub4ms7skgw" path="res://Fitopolis_Difference_UI/picture_frame.webp" id="4_brs1p"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_713ve"]
+shader = ExtResource("3_blmgg")
+shader_parameter/corner_radius = 0.045
 
 [node name="Picture" type="Control"]
 layout_mode = 3
@@ -14,6 +20,7 @@ grow_vertical = 2
 script = ExtResource("1_l6pn7")
 
 [node name="Background" type="TextureRect" parent="."]
+material = SubResource("ShaderMaterial_713ve")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,6 +39,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -70.0
+offset_top = -150.0
+offset_right = 120.0
+offset_bottom = 85.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_brs1p")
+expand_mode = 1
 
 [node name="Markers" type="Control" parent="."]
 layout_mode = 1

@@ -1,9 +1,9 @@
+TextureRect
 Timer
 Sprite2D
 AnimatedSprite2D
 AudioStreamPlayer
 TextureButton
-TextureRect
 HBoxContainer
 Control
 VBoxContainer

@@ -3,6 +3,7 @@ signal picture_pressed(normalized_position: Vector2)
 @onready var background: TextureRect = $Background
 @onready var objects_layer: Control = $Objects
 @onready var markers = $Markers
+@onready var frame: TextureRect = $Frame
 # Datele obiectelor din imagine face referire la caracteristicile lor efectiv
 var objects_data: Array[Dictionary] = []
 
@@ -11,8 +12,10 @@ var object_nodes: Dictionary = {}
 
 
 func _ready():
-	# Repoziționăm obiectele când dimensiunea imaginii se schimbă
 	resized.connect(_update_objects_layout)
+	resized.connect(_update_frame_layout)
+
+	_update_frame_layout()
 
 
 func setup(background_texture: Texture2D, new_objects: Array[Dictionary]):
@@ -96,3 +99,27 @@ func get_object_rect(id: int) -> Rect2:
 
 func mark_difference(id: int, hit_rect: Rect2):
 	markers.add_marker(id, hit_rect)
+
+func _update_frame_layout():
+
+	# Dimensiunea completă a texturii ramei.
+	var texture_size = Vector2(800, 504)
+
+	# Poziția deschiderii interioare a ramei.
+	var opening_position = Vector2(29, 61)
+
+	# Dimensiunea deschiderii interioare.
+	var opening_size = Vector2(724, 409)
+
+	# Factorul de redimensionare necesar pentru ca
+	# deschiderea să coincidă cu imaginea jocului.
+	var scale_factor = size / opening_size
+
+	# Folosim ancore fixe în colțul din stânga sus.
+	frame.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+
+	# Redimensionăm textura completă a ramei.
+	frame.size = texture_size * scale_factor
+
+	# Corectăm poziția ramei pe baza deschiderii reale.
+	frame.position = -opening_position * scale_factor

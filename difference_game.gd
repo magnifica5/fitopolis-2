@@ -20,7 +20,7 @@ var level_generator = DifferenceLevelGenerator.new()
 var theme_catalog = DifferenceThemeCatalog.new()
 
 # Informațiile despre nivelul curent.
-var current_level: int = 96
+var current_level: int = 1
 var current_differences: Array[int] = []
 var found_differences: Array[int] = []
 

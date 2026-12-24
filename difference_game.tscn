@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://qwkbad7nikfl"]
+[gd_scene load_steps=6 format=3 uid="uid://qwkbad7nikfl"]
 
 [ext_resource type="Script" uid="uid://dsl66j61t80xm" path="res://difference_game.gd" id="1_48xpn"]
 [ext_resource type="PackedScene" uid="uid://skng0riulnp4" path="res://picture.tscn" id="1_eu1es"]
+[ext_resource type="Texture2D" uid="uid://cadiec063ynkd" path="res://Fitopolis_Difference_UI/background.webp" id="2_7tajc"]
+[ext_resource type="FontFile" uid="uid://btq1101rngqg8" path="res://assets/font/Signika-Bold.ttf" id="3_b1t0g"]
+[ext_resource type="StyleBox" uid="uid://baijjqsxgr6ur" path="res://info_bar_style.tres" id="3_drfgo"]
 
 [node name="DifferenceGame" type="Control"]
 layout_mode = 3
@@ -12,33 +15,69 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_48xpn")
 
-[node name="MainLayout" type="VBoxContainer" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture = ExtResource("2_7tajc")
+
+[node name="MainLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 35.0
+offset_right = -31.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="TopBar" type="HBoxContainer" parent="MainLayout"]
 layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 60
+alignment = 1
 
 [node name="LevelLabel" type="Label" parent="MainLayout/TopBar"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_fonts/font = ExtResource("3_b1t0g")
+theme_override_font_sizes/font_size = 45
+theme_override_styles/normal = ExtResource("3_drfgo")
+text = "Nivelul 40"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="DifferencesLabel" type="Label" parent="MainLayout/TopBar"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_fonts/font = ExtResource("3_b1t0g")
+theme_override_font_sizes/font_size = 45
+theme_override_styles/normal = ExtResource("3_drfgo")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="TimeLabel" type="Label" parent="MainLayout/TopBar"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_fonts/font = ExtResource("3_b1t0g")
+theme_override_font_sizes/font_size = 45
+theme_override_styles/normal = ExtResource("3_drfgo")
 
 [node name="MistakesLabel" type="Label" parent="MainLayout/TopBar"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_fonts/font = ExtResource("3_b1t0g")
+theme_override_font_sizes/font_size = 45
+theme_override_styles/normal = ExtResource("3_drfgo")
 
 [node name="Images" type="HBoxContainer" parent="MainLayout"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 20
+theme_override_constants/separation = 100
 
 [node name="LeftContainer" type="AspectRatioContainer" parent="MainLayout/Images"]
 layout_mode = 2

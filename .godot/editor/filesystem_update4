@@ -1,5 +1,7 @@
-res://game.tscn
+res://picture.tscn
 res://memory_game_icon.gdshader
 res://difference_game.tscn
-res://theme_catalog.gd
+res://info_bar_style.tres
 res://difference_game.gd
+res://picture.gdshader
+res://picture.gd
