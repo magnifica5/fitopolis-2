@@ -1,4 +1,4 @@
-[gd_scene load_steps=60 format=3 uid="uid://b15y51ipnvbeq"]
+[gd_scene load_steps=61 format=3 uid="uid://b15y51ipnvbeq"]
 
 [ext_resource type="Script" uid="uid://crrx5y3d4afv7" path="res://login.gd" id="1_0s12h"]
 [ext_resource type="Texture2D" uid="uid://bx4dgeewi1s58" path="res://assets/level_bg.png" id="1_cau7c"]
@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://jraohprdfdyt" path="res://assets/content_bar.svg" id="13_mee7c"]
 [ext_resource type="Script" uid="uid://dmryn8xccyd2f" path="res://labelstickere.gd" id="14_affgl"]
 [ext_resource type="Texture2D" uid="uid://dc0gqvsbb6mku" path="res://assets/happyB.png" id="14_qyti6"]
+[ext_resource type="Texture2D" uid="uid://cyypbdagb3ltp" path="res://assets/heart.png" id="14_sj8j8"]
 [ext_resource type="Texture2D" uid="uid://d3cvf2cjwrkmr" path="res://assets/happyF.png" id="15_osbi4"]
 [ext_resource type="Script" uid="uid://cgqb5jx370b1g" path="res://catre_oras.gd" id="16_621tt"]
 [ext_resource type="Script" uid="uid://b1bj2pe11r16j" path="res://labelexerciti.gd" id="16_mee7c"]
@@ -234,6 +235,21 @@ offset_bottom = 163.0
 texture_under = ExtResource("12_affgl")
 texture_progress = ExtResource("13_mee7c")
 texture_progress_offset = Vector2(8, 7)
+
+[node name="TextureButton2" type="TextureButton" parent="bg"]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -3.0
+offset_top = -391.0
+offset_right = 253.0
+offset_bottom = -134.0
+grow_vertical = 2
+texture_normal = ExtResource("14_sj8j8")
+texture_pressed = ExtResource("14_sj8j8")
+texture_hover = ExtResource("14_sj8j8")
+texture_disabled = ExtResource("14_sj8j8")
+texture_focused = ExtResource("14_sj8j8")
 
 [node name="levels" type="CanvasLayer" parent="."]
 
@@ -980,6 +996,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [connection signal="modifica_score" from="." to="bg/TextureRect2/Label3" method="_modifica_score"]
+[connection signal="pressed" from="bg/TextureButton2" to="." method="_on_fitogames"]
 [connection signal="pressed" from="levels/Level1Button" to="." method="_level1_pressed"]
 [connection signal="pressed" from="levels/Level1Button" to="." method="_on_level_1"]
 [connection signal="pressed" from="meniu/HBoxContainer/TextureButton" to="." method="_catre_oras_pressed"]

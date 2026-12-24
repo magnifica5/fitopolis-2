@@ -19,6 +19,7 @@ extends Node2D
 @onready var badge7 = $leaderboard/Leaderboard/VBoxContainer/HBoxContainer2/TextureRect7
 @onready var badge8 = $leaderboard/Leaderboard/VBoxContainer/HBoxContainer2/TextureRect8
 @onready var new_badge = $meniu/HBoxContainer/TextureButton2/TextureRect
+@onready var sonor = $menu
 @onready var new_badge2 = $leaderboard/Leaderboard/HBoxContainer/TextureButton2/TextureRect
 const BADGE_SEEN_STORE = preload("res://badge_seen_store.gd")
 var _badge_seen = BADGE_SEEN_STORE.new()
@@ -117,10 +118,9 @@ func _catre_oras_pressed() -> void:
 func _catre_exercitii() -> void:
 	var ready = get_scene(exercitii)
 	if ready:
-		#$AudioStreamPlayer.play()
-		#await get_tree().create_timer(0.1).timeout
-		#get_tree().change_scene_to_packed(ready)
-		get_tree().change_scene_to_file("res://memory_game.tscn")
+		$AudioStreamPlayer.play()
+		await get_tree().create_timer(0.1).timeout
+		get_tree().change_scene_to_packed(ready)
 
 
 func _on_level_1() -> void:
@@ -129,11 +129,10 @@ func _on_level_1() -> void:
 	HourActivity._on_choose_activity()
 
 func _catre_stikere() -> void:
-	#var ready = get_scene(stickere)
-	#if ready:
-		##$AudioStreamPlayer.play()
-		#get_tree().change_scene_to_packed(ready)
-	get_tree().change_scene_to_file("res://difference_game.tscn")
+	var ready = get_scene(stickere)
+	if ready:
+		#$AudioStreamPlayer.play()
+		get_tree().change_scene_to_packed(ready)
 
 func _on_level_up(new_level: int):
 	get_tree().change_scene_to_file("res://upgrade_level.tscn")
@@ -272,3 +271,17 @@ func _porneste_verificarea_badges() -> void:
 
 func _verifica_badges_periodic() -> void:
 	actualizeaza_medalii()
+
+func stop_all_sounds(node: Node) -> void:
+
+	# Verificăm dacă nodul este un player audio.
+	if node is AudioStreamPlayer or node is AudioStreamPlayer2D or node is AudioStreamPlayer3D:
+		node.stop()
+
+	# Parcurgem recursiv toți copiii nodului.
+	for child in node.get_children():
+		stop_all_sounds(child)
+
+func _on_fitogames() -> void:
+	stop_all_sounds(get_tree().root)
+	get_tree().change_scene_to_file("res://fit'ogames.tscn")

@@ -1,10 +1,53 @@
-[gd_scene load_steps=6 format=3 uid="uid://qwkbad7nikfl"]
+[gd_scene load_steps=20 format=3 uid="uid://qwkbad7nikfl"]
 
 [ext_resource type="Script" uid="uid://dsl66j61t80xm" path="res://difference_game.gd" id="1_48xpn"]
 [ext_resource type="PackedScene" uid="uid://skng0riulnp4" path="res://picture.tscn" id="1_eu1es"]
 [ext_resource type="Texture2D" uid="uid://cadiec063ynkd" path="res://Fitopolis_Difference_UI/background.webp" id="2_7tajc"]
 [ext_resource type="FontFile" uid="uid://btq1101rngqg8" path="res://assets/font/Signika-Bold.ttf" id="3_b1t0g"]
 [ext_resource type="StyleBox" uid="uid://baijjqsxgr6ur" path="res://info_bar_style.tres" id="3_drfgo"]
+[ext_resource type="Texture2D" uid="uid://dptycsirdfwq0" path="res://Fitopolis_Difference_UI/button_next.webp" id="6_7uxbc"]
+[ext_resource type="Texture2D" uid="uid://djy4wbc6q7u3u" path="res://Fitopolis_Difference_UI/button_exit.webp" id="7_ijqm8"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_7uxbc"]
+content_margin_left = 199.0
+content_margin_top = 72.0
+content_margin_right = 52.0
+content_margin_bottom = 62.0
+texture = ExtResource("6_7uxbc")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_icsxu"]
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_w5oks"]
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ijqm8"]
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dybj5"]
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nkk5k"]
+content_margin_left = 38.0
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_i4lhn"]
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_w5ln7"]
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_eqttb"]
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mfpcv"]
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_56u58"]
+texture = ExtResource("7_ijqm8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hx3sw"]
+texture = ExtResource("7_ijqm8")
 
 [node name="DifferenceGame" type="Control"]
 layout_mode = 3
@@ -97,12 +140,78 @@ layout_mode = 2
 
 [node name="BottomBar" type="HBoxContainer" parent="MainLayout"]
 layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
 
 [node name="NextLevelButton" type="Button" parent="MainLayout/BottomBar"]
 layout_mode = 2
 size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_focus_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_pressed_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_hover_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_disabled_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_outline_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_normal_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_focus_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_pressed_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_hover_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_fonts/font = ExtResource("3_b1t0g")
+theme_override_font_sizes/font_size = 45
+theme_override_styles/normal = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/normal_mirrored = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/pressed_mirrored = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/hover = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/hover_mirrored = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/hover_pressed_mirrored = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/disabled_mirrored = SubResource("StyleBoxTexture_7uxbc")
+theme_override_styles/focus = SubResource("StyleBoxTexture_7uxbc")
+text = "Nivelul  urmator"
+
+[node name="ExitButton" type="Button" parent="MainLayout/BottomBar"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_focus_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_pressed_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_hover_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_disabled_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/font_outline_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_normal_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_focus_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_pressed_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_hover_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.023529412, 0.27058825, 0.34117648, 1)
+theme_override_fonts/font = ExtResource("3_b1t0g")
+theme_override_styles/normal = SubResource("StyleBoxTexture_icsxu")
+theme_override_styles/normal_mirrored = SubResource("StyleBoxTexture_w5oks")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_ijqm8")
+theme_override_styles/pressed_mirrored = SubResource("StyleBoxTexture_dybj5")
+theme_override_styles/hover = SubResource("StyleBoxTexture_nkk5k")
+theme_override_styles/hover_mirrored = SubResource("StyleBoxTexture_i4lhn")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_w5ln7")
+theme_override_styles/hover_pressed_mirrored = SubResource("StyleBoxTexture_eqttb")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_mfpcv")
+theme_override_styles/disabled_mirrored = SubResource("StyleBoxTexture_56u58")
+theme_override_styles/focus = SubResource("StyleBoxTexture_hx3sw")
+text = "Iesire"
+
+[node name="PauseButton" type="Button" parent="MainLayout/BottomBar"]
+visible = false
+layout_mode = 2
+
+[node name="SoundButton" type="Button" parent="MainLayout/BottomBar"]
+visible = false
+layout_mode = 2
 
 [node name="StatusLabel" type="Label" parent="MainLayout/BottomBar"]
+visible = false
 layout_mode = 2
 
 [node name="LevelTimer" type="Timer" parent="."]

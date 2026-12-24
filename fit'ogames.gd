@@ -13,7 +13,6 @@ func _ready() -> void:
 	# În scena actuală, butonul este ascuns.
 	# Îl afișăm și îl poziționăm în centrul ecranului.
 	memory_button.show()
-	memory_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	memory_button.tooltip_text = "Joc de memorie"
 
 	memory_button.pressed.connect(_on_memory_pressed)
@@ -33,3 +32,11 @@ func _on_memory_pressed() -> void:
 		push_error(
 			"Jocul nu a putut fi deschis: " + error_string(error)
 		)
+
+
+func _on_differences() -> void:
+	get_tree().change_scene_to_file("res://difference_game.tscn")
+
+
+func _sudoku() -> void:
+	get_tree().change_scene_to_file("res://game.tscn")
